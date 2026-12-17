@@ -56,7 +56,8 @@ function chips() {
   for (const [id, [k, ops]] of Object.entries(OPC))
     $(id).innerHTML = ops.map(o => `<button type="button" class="chip ${st[k] === o ? 'on' : ''}" data-k="${k}" data-v="${o}">${o}</button>`).join('');
 }
-const ENDERECO_SALOBO = 'OFICINA TAUARI (SALOBO)';
+const ENDERECO_SALOBO = 'SALOBO (TAUARÍ, OFICINA DE LEVES PARVI, AO LADO DO CANTEIRO DA ÁPIA)';
+const ENDERECO_SALOBO_ANTIGO = 'OFICINA TAUARI (SALOBO)';
 document.addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
   st[c.dataset.k] = c.dataset.v; chips();
@@ -65,7 +66,7 @@ document.addEventListener('click', e => {
     // Salobo preenche o endereço sozinho; ao sair do Salobo limpa só se ainda for o texto automático
     const f = $('form');
     if (st.local === 'Salobo') f.endereco.value = ENDERECO_SALOBO;
-    else if (f.endereco.value === ENDERECO_SALOBO) f.endereco.value = '';
+    else if (f.endereco.value === ENDERECO_SALOBO || f.endereco.value === ENDERECO_SALOBO_ANTIGO) f.endereco.value = '';
   }
 });
 

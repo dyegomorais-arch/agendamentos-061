@@ -12,6 +12,7 @@ function salvarPdf(doc, nome) {
 const RED = [224, 103, 79], RED_D = [194, 74, 51], BLUE = [79, 111, 174], INK = [43, 48, 64], SOFT = [246, 247, 251];
 // Localização do C.I no Google Maps (link aparece no PDF só quando o local é Atendimento C.I)
 const MAPS_CI = 'https://www.google.com/maps/search/?api=1&query=-6.0966682,-49.8691989';
+const MAPS_SALOBO = 'https://www.google.com/maps/place/5%C2%B048\'14.0%22S+50%C2%B030\'53.4%22W/@-5.8040194,-50.5151932,19z/data=!4m4!3m3!8m2!3d-5.803882!4d-50.5148391?hl=pt-BR&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D';
 const ehCI = l => String(l || '').trim().toLowerCase() === 'atendimento c.i';
 // horário do agendamento no PDF: só o início, pontual (ex.: 10h00)
 const horarioPdf = a => String(horaInt(a.horario)).padStart(2, '0') + 'h00';
@@ -76,6 +77,22 @@ function gerarPdfConfirmacao(a) {
   });
 
   // Salobo: PDF só com a tabela (sem "Onde comparecer" e sem orientações)
+  // Salobo: pino de GPS + link "Clique aqui" para a localização no Google Maps
+  if (String(a.local || '').trim().toLowerCase() === 'salobo') {
+    const ys = doc.lastAutoTable.finalY + 10;
+    const px = 16.5, py = ys - 1.4;
+    doc.setFillColor(...RED);
+    doc.triangle(px - 1.5, py + 0.9, px + 1.5, py + 0.9, px, py + 4.2, 'F');
+    doc.circle(px, py, 2, 'F');
+    doc.setFillColor(255, 255, 255).circle(px, py, 0.8, 'F');
+    const txtS = 'Localização: clique aqui para abrir no Google Maps';
+    doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...RED);
+    const twS = doc.getTextWidth(txtS);
+    doc.textWithLink(txtS, 21.5, ys, { url: MAPS_SALOBO });
+    doc.setDrawColor(...RED).setLineWidth(0.3).line(21.5, ys + 1.2, 21.5 + twS, ys + 1.2);
+    doc.link(13.5, ys - 4.5, 8 + twS, 9, { url: MAPS_SALOBO });
+  }
+
   if (String(a.local || '').trim().toLowerCase() !== 'salobo') {
     const ci = ehCI(a.local), ex = ci ? 10 : 0; // com link do mapa a caixa fica 10 mm mais alta
     let y = doc.lastAutoTable.finalY + 12;
